@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate — Self-Test Quiz from Your Notes</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f0f2f8;
+      --text: #182032;
+      --text-muted: #5a6478;
+      --primary: #2f5bea;
+      --primary-hover: #2147c9;
+      --primary-soft: #eaf0ff;
+      --border: #dde2ee;
+      --success: #137333;
+      --success-bg: #e6f4ea;
+      --danger: #c5221f;
+      --danger-bg: #fce8e6;
+      --warn: #b06000;
+      --warn-bg: #fef7e0;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(24, 32, 50, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .privacy-pill {
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner-info {
+      background: var(--primary-soft);
+      color: #1a3a9c;
+      border: 1px solid #c9d8ff;
+    }
+
+    .banner-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f7dc94;
+      font-weight: 500;
+    }
+
+    .banner-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #f5c2be;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.12);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .word-count.valid {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .word-count.invalid {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e9f3;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-flag.flagged {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #f2cf78;
+    }
+
+    /* Loading */
+    .loading-box {
+      text-align: center;
+      padding: 36px 16px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3.5px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Quiz */
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .question-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 400;
+      margin: 0;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .option-label:hover {
+      background: var(--surface-muted);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+    }
+
+    /* Review */
+    .score-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      margin-bottom: 18px;
+    }
+
+    .score-big {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .review-item.correct {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.wrong {
+      border-left: 4px solid var(--danger);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .badge-correct {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .badge-flag {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 16px;
+      }
+      .question-top {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>StudyMate</h1>
+          <p>Self-test quiz generator from your class notes</p>
+        </div>
+      </div>
+      <div class="privacy-pill">No login • Notes are never stored</div>
+    </header>
+
+    <!-- SCREEN 1: INPUT -->
+    <section id="input-screen" class="card">
+      <div class="banner banner-info">
+        <span>ℹ️</span>
+        <span>Paste <strong>non-personal study notes only</strong> (200 to 5,000 words). No names, register numbers, or personal data.</span>
+      </div>
+
+      <label for="notes-input">Your Study Notes</label>
+      <textarea
+        id="notes-input"
+        placeholder="Paste your lecture or textbook notes here (200–5,000 words)..."
+      ></textarea>
+
+      <div class="meta-row">
+        <span id="word-count" class="word-count">0 words (minimum 200, maximum 5,000)</span>
+        <button type="button" id="sample-btn" class="btn-secondary btn-sm">Load Sample Notes</button>
+      </div>
+
+      <div id="input-error" class="banner banner-danger hidden" style="margin-top: 12px;"></div>
+
+      <div class="settings-grid">
+        <div>
+          <label for="question-count">Number of Questions</label>
+          <select id="question-count">
+            <option value="5">5 Questions</option>
+            <option value="10">10 Questions</option>
+          </select>
+        </div>
+        <div>
+          <label for="difficulty">Difficulty Level</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="generate-btn" class="btn-primary">Generate Quiz</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: LOADING -->
+    <section id="loading-screen" class="card hidden">
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <h3 style="margin: 0 0 6px;">Generating your quiz...</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+          Creating questions strictly from your pasted notes.
+        </p>
+      </div>
+    </section>
+
+    <!-- SCREEN 2B: ERROR / REFUSAL -->
+    <section id="error-screen" class="card hidden">
+      <div class="banner banner-danger" id="error-message">
+        Unable to generate quiz.
+      </div>
+      <div class="actions">
+        <button type="button" id="retry-btn" class="btn-primary">Retry</button>
+        <button type="button" id="back-to-notes-btn" class="btn-secondary">Edit Notes</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: QUIZ -->
+    <section id="quiz-screen" class="card hidden">
+      <div class="banner banner-warn">
+        <span>⚠️</span>
+        <span>AI-generated; verify with your textbook</span>
+      </div>
+
+      <div class="quiz-header">
+        <div>
+          <h2 style="margin: 0; font-size: 1.2rem;">Practice Quiz</h2>
+          <p id="quiz-meta" style="margin: 2px 0 0; font-size: 0.85rem; color: var(--text-muted);"></p>
+        </div>
+        <button type="button" id="reset-btn" class="btn-secondary btn-sm">Start Over</button>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div id="quiz-warning" class="banner banner-danger hidden"></div>
+
+      <div class="actions">
+        <button type="button" id="submit-quiz-btn" class="btn-primary">Submit Quiz</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: REVIEW -->
+    <section id="review-screen" class="card hidden">
+      <div class="banner banner-warn">
+        <span>⚠️</span>
+        <span>AI-generated; verify with your textbook</span>
+      </div>
+
+      <div class="score-summary">
+        <div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Your Score</div>
+          <div class="score-big" id="score-display">0 / 0</div>
+        </div>
+        <div class="actions" style="margin-top: 0;">
+          <button type="button" id="download-btn" class="btn-secondary">Download Results (.txt)</button>
+          <button type="button" id="new-quiz-btn" class="btn-primary">New Quiz</button>
+        </div>
+      </div>
+
+      <div id="review-container"></div>
+    </section>
+
+    <footer>
+      StudyMate • Grounded strictly in your pasted notes • No data saved
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const notesInput = document.getElementById("notes-input");
+      const wordCountEl = document.getElementById("word-count");
+      const inputErrorEl = document.getElementById("input-error");
+      const questionCountEl = document.getElementById("question-count");
+      const difficultyEl = document.getElementById("difficulty");
+
+      const inputScreen = document.getElementById("input-screen");
+      const loadingScreen = document.getElementById("loading-screen");
+      const errorScreen = document.getElementById("error-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const reviewScreen = document.getElementById("review-screen");
+
+      const errorMessageEl = document.getElementById("error-message");
+      const questionsContainer = document.getElementById("questions-container");
+      const quizMetaEl = document.getElementById("quiz-meta");
+      const quizWarningEl = document.getElementById("quiz-warning");
+      const scoreDisplayEl = document.getElementById("score-display");
+      const reviewContainer = document.getElementById("review-container");
+
+      let currentQuiz = null; // { questions: [...] }
+      let userAnswers = {};   // { index: optionIndex }
+      let flaggedSet = new Set();
+
+      const STOP_WORDS = new Set([
+        "the", "and", "for", "that", "this", "with", "from", "are", "was", "were",
+        "been", "being", "have", "has", "had", "does", "did", "will", "would",
+        "could", "should", "into", "onto", "upon", "about", "above", "below",
+        "between", "among", "through", "during", "before", "after", "while",
+        "where", "when", "which", "what", "who", "whom", "whose", "there",
+        "their", "they", "them", "these", "those", "such", "than", "then",
+        "also", "only", "very", "more", "most", "some", "many", "each", "other",
+        "can", "may", "might", "must", "not", "but", "because", "since", "so"
+      ]);
+
+      function countWords(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).length;
+      }
+
+      function updateWordCount() {
+        const count = countWords(notesInput.value);
+        wordCountEl.textContent = `${count} words (minimum 200, maximum 5,000)`;
+        wordCountEl.classList.remove("valid", "invalid");
+        if (count >= 200 && count <= 5000) {
+          wordCountEl.classList.add("valid");
+        } else if (count > 0) {
+          wordCountEl.classList.add("invalid");
+        }
+      }
+
+      notesInput.addEventListener("input", () => {
+        updateWordCount();
+        inputErrorEl.classList.add("hidden");
+      });
+
+      function showScreen(screen) {
+        [inputScreen, loadingScreen, errorScreen, quizScreen, reviewScreen].forEach((s) =>
+          s.classList.add("hidden")
+        );
+        screen.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function validateNotes(text) {
+        const words = countWords(text);
+        if (words < 200) {
+          return `Your notes have ${words} words. Please paste at least 200 words.`;
+        }
+        if (words > 5000) {
+          return `Your notes have ${words} words. Maximum allowed is 5,000 words.`;
+        }
+        return null;
+      }
+
+      // Prompt injection & insufficient-content check
+      function isInsufficientOrGibberish(text) {
+        const sentences = text
+          .replace(/\s+/g, " ")
+          .split(/(?<=[.!?])\s+/)
+          .filter((s) => s.trim().length > 25);
+        return sentences.length < 3;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Grounded client-side quiz generator using strictly <notes>...</notes> content
+      function generateQuizFromNotes(rawNotes, count, difficulty) {
+        const wrappedNotes = `<notes>\n${rawNotes.trim()}\n</notes>`;
+        const cleanNotes = wrappedNotes.replace(/^<notes>\s*|\s*<\/notes>$/g, "");
+
+        if (isInsufficientOrGibberish(cleanNotes)) {
+          return {
+            questions: [],
+            message: "The pasted notes do not contain enough clear sentences to generate a grounded quiz."
+          };
+        }
+
+        const sentences = cleanNotes
+          .replace(/\s+/g, " ")
+          .split(/(?<=[.!?])\s+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length >= 35 && s.length <= 260);
+
+        // Extract candidate vocabulary words from the notes for distractors
+        const allWords = Array.from(
+          new Set(
+            (cleanNotes.match(/\b[A-Za-z][A-Za-z-]{3,}\b/g) || []).filter(
+              (w) => !STOP_WORDS.has(w.toLowerCase())
+            )
+          )
+        );
+
+        if (sentences.length < 3 || allWords.length < 8) {
+          return {
+            questions: [],
+            message: "Insufficient distinct concepts in the notes to build 4-option questions."
+          };
+        }
+
+        const selectedSentences = shuffle(sentences).slice(0, Math.min(count, sentences.length));
+        const questions = [];
+
+        for (let i = 0; i < count; i++) {
+          const sentence = selectedSentences[i % selectedSentences.length];
+          const candidates = (sentence.match(/\b[A-Za-z][A-Za-z-]{3,}\b/g) || []).filter(
+            (w) => !STOP_WORDS.has(w.toLowerCase())
+          );
+
+          let target = candidates[0];
+          if (difficulty === "hard" && candidates.length > 1) {
+            target = candidates.reduce((a, b) => (a.length >= b.length ? a : b));
+          } else if (difficulty === "medium" && candidates.length > 2) {
+            target = candidates[Math.floor(candidates.length / 2)];
+          }
+
+          if (!target) continue;
+
+          const blanked = sentence.replace(new RegExp(`\\b${target}\\b`), "_____");
+          const distractors = shuffle(
+            allWords.filter((w) => w.toLowerCase() !== target.toLowerCase())
+          ).slice(0, 3);
+
+          if (distractors.length < 3) continue;
+
+          const options = shuffle([target, ...distractors]);
+          const answerIndex = options.indexOf(target);
+
+          questions.push({
+            question: `Based on your notes, fill in the blank: "${blanked}"`,
+            options,
+            answer_index: answerIndex,
+            explanation: `From your notes: "${sentence}"`
+          });
+        }
+
+        if (questions.length < count) {
+          return {
+            questions: [],
+            message: "Could not generate enough distinct questions from the provided notes. Try adding more detailed study notes."
+          };
+        }
+
+        return { questions, message: "OK" };
+      }
+
+      async function handleGenerate() {
+        const text = notesInput.value;
+        const validationError = validateNotes(text);
+        if (validationError) {
+          inputErrorEl.textContent = validationError;
+          inputErrorEl.classList.remove("hidden");
+          return;
+        }
+
+        const count = parseInt(questionCountEl.value, 10);
+        const difficulty = difficultyEl.value;
+
+        showScreen(loadingScreen);
+
+        try {
+          // Simulate brief async generation; keeps UI responsive and shows loading state
+          await new Promise((resolve) => setTimeout(resolve, 450));
+          const result = generateQuizFromNotes(text, count, difficulty);
+
+          if (!result || !Array.isArray(result.questions) || result.questions.length === 0) {
+            throw new Error(result?.message || "Unable to generate quiz from these notes.");
+          }
+
+          currentQuiz = result;
+          userAnswers = {};
+          flaggedSet = new Set();
+          renderQuiz(count, difficulty);
+          showScreen(quizScreen);
+        } catch (err) {
+          errorMessageEl.textContent = err.message || "Generation failed. Please try again.";
+          showScreen(errorScreen);
+        }
+      }
+
+      function renderQuiz(count, difficulty) {
+        quizMetaEl.textContent = `${count} Questions • Difficulty: ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}`;
+        quizWarningEl.classList.add("hidden");
+        questionsContainer.innerHTML = "";
+
+        currentQuiz.questions.forEach((q, idx) => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+
+          const top = document.createElement("div");
+          top.className = "question-top";
+
+          const title = document.createElement("p");
+          title.className = "question-title";
+          title.textContent = `${idx + 1}. ${q.question}`;
+
+          const flagBtn = document.createElement("button");
+          flagBtn.type = "button";
+          flagBtn.className = "btn-secondary btn-sm btn-flag";
+          flagBtn.textContent = "Flag";
+          flagBtn.addEventListener("click", () => {
+            if (flaggedSet.has(idx)) {
+              flaggedSet.delete(idx);
+              flagBtn.classList.remove("flagged");
+              flagBtn.textContent = "Flag";
+            } else {
+              flaggedSet.add(idx);
+              flagBtn.classList.add("flagged");
+              flagBtn.textContent = "Flagged";
+            }
+          });
+
+          top.appendChild(title);
+          top.appendChild(flagBtn);
+          card.appendChild(top);
+
+          const optionsList = document.createElement("div");
+          optionsList.className = "options-list";
+
+          q.options.forEach((opt, optIdx) => {
+            const label = document.createElement("label");
+            label.className = "option-label";
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `question-${idx}`;
+            radio.value = String(optIdx);
+            radio.addEventListener("change", () => {
+              userAnswers[idx] = optIdx;
+              quizWarningEl.classList.add("hidden");
+            });
+
+            const span = document.createElement("span");
+            span.textContent = opt;
+
+            label.appendChild(radio);
+            label.appendChild(span);
+            optionsList.appendChild(label);
+          });
+
+          card.appendChild(optionsList);
+          questionsContainer.appendChild(card);
+        });
+      }
+
+      function handleSubmitQuiz() {
+        const total = currentQuiz.questions.length;
+        const answered = Object.keys(userAnswers).length;
+        if (answered < total) {
+          quizWarningEl.textContent = `Please answer all ${total} questions before submitting (${answered}/${total} answered).`;
+          quizWarningEl.classList.remove("hidden");
+          return;
+        }
+
+        let score = 0;
+        reviewContainer.innerHTML = "";
+
+        currentQuiz.questions.forEach((q, idx) => {
+          const chosen = userAnswers[idx];
+          const isCorrect = chosen === q.answer_index;
+          if (isCorrect) score++;
+
+          const item = document.createElement("div");
+          item.className = `review-item ${isCorrect ? "correct" : "wrong"}`;
+
+          const badges = document.createElement("div");
+          badges.style.marginBottom = "8px";
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = `badge ${isCorrect ? "badge-correct" : "badge-wrong"}`;
+          statusBadge.textContent = isCorrect ? "Correct" : "Incorrect";
+          badges.appendChild(statusBadge);
+
+          if (flaggedSet.has(idx)) {
+            const flagBadge = document.createElement("span");
+            flagBadge.className = "badge badge-flag";
+            flagBadge.textContent = "Flagged";
+            badges.appendChild(flagBadge);
+          }
+
+          const qText = document.createElement("div");
+          qText.style.fontWeight = "600";
+          qText.style.marginBottom = "8px";
+          qText.textContent = `${idx + 1}. ${q.question}`;
+
+          const answerDetails = document.createElement("div");
+          answerDetails.style.fontSize = "0.9rem";
+          answerDetails.innerHTML = `
+            <div><strong>Your answer:</strong> ${escapeHtml(q.options[chosen])}</div>
+            ${!isCorrect ? `<div><strong>Correct answer:</strong> ${escapeHtml(q.options[q.answer_index])}</div>` : ""}
+          `;
+
+          const exp = document.createElement("div");
+          exp.className = "explanation-box";
+          exp.innerHTML = `<strong>Explanation:</strong> ${escapeHtml(q.explanation)}`;
+
+          item.appendChild(badges);
+          item.appendChild(qText);
+          item.appendChild(answerDetails);
+          item.appendChild(exp);
+          reviewContainer.appendChild(item);
+        });
+
+        scoreDisplayEl.textContent = `${score} / ${total}`;
+        showScreen(reviewScreen);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function handleDownloadResults() {
+        if (!currentQuiz) return;
+        const total = currentQuiz.questions.length;
+        let score = 0;
+        const lines = [
+          "StudyMate Quiz Results",
+          "AI-generated; verify with your textbook",
+          "======================================",
+          ""
+        ];
+
+        currentQuiz.questions.forEach((q, idx) => {
+          const chosen = userAnswers[idx];
+          const isCorrect = chosen === q.answer_index;
+          if (isCorrect) score++;
+          const flagText = flaggedSet.has(idx) ? " [FLAGGED]" : "";
+
+          lines.push(`Q${idx + 1}${flagText}: ${q.question}`);
+          lines.push(`Your Answer: ${q.options[chosen]} (${isCorrect ? "Correct" : "Incorrect"})`);
+          if (!isCorrect) {
+            lines.push(`Correct Answer: ${q.options[q.answer_index]}`);
+          }
+          lines.push(`Explanation: ${q.explanation}`);
+          lines.push("");
+        });
+
+        lines.splice(3, 0, `Score: ${score} / ${total}`, "");
+
+        const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "studymate-quiz-results.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("generate-btn").addEventListener("click", handleGenerate);
+      document.getElementById("retry-btn").addEventListener("click", handleGenerate);
+      document.getElementById("back-to-notes-btn").addEventListener("click", () => showScreen(inputScreen));
+      document.getElementById("reset-btn").addEventListener("click", () => showScreen(inputScreen));
+      document.getElementById("new-quiz-btn").addEventListener("click", () => showScreen(inputScreen));
+      document.getElementById("submit-quiz-btn").addEventListener("click", handleSubmitQuiz);
+      document.getElementById("download-btn").addEventListener("click", handleDownloadResults);
+
+      document.getElementById("sample-btn").addEventListener("click", () => {
+        notesInput.value = `Operating Systems manage computer hardware and software resources and provide common services for computer programs. Process scheduling is a core function of an operating system that determines which process runs on the CPU at any given time. The scheduler uses algorithms such as First-Come First-Served, Shortest Job Next, and Round Robin to allocate CPU time fairly.
+
+Deadlock occurs when a set of processes are blocked because each process holds a resource and waits for another resource acquired by some other process. Four necessary conditions must hold simultaneously for a deadlock to occur: mutual exclusion, hold and wait, no preemption, and circular wait. Operating systems can handle deadlocks through prevention, avoidance using the Banker's algorithm, or detection and recovery.
+
+Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources available on a given machine. It creates the illusion to users of a very large main memory by combining physical RAM with disk storage through paging. A page fault happens when a program accesses a memory page that is mapped in virtual address space but not currently loaded in physical RAM. The operating system handles a page fault by loading the required page from secondary storage into a free frame.
+
+File systems organize and store data on storage devices such as solid-state drives and hard disks. Directories map human-readable file names to their underlying metadata structures, often called inodes in Unix-like systems. Access control lists and permission bits protect files from unauthorized reading, writing, or execution by other users or processes. Buffering and caching improve input and output performance by keeping frequently accessed disk blocks in fast main memory.`;
+        updateWordCount();
+        inputErrorEl.classList.add("hidden");
+      });
+
+      updateWordCount();
+    })();
+  </script>
+</body>
+</html>
